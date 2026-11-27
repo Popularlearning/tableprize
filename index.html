@@ -2,286 +2,495 @@
 <html lang="zh-HK">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>衆智 - 大衆文教集團</title>
-    <!-- 引入 Confetti 特效庫 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>「衆智」成城，共創高峰 - 十二生肖大抽獎</title>
+    <!-- 引入 Confetti 紙屑慶祝特效庫 -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <style>
         :root {
             --primary-red: #8B0000;
+            --deep-red: #1a0000;
             --gold: #FFD700;
             --dark-gold: #B8860B;
-            --bg-color: #2a0000;
+            --light-gold: #FFF8DC;
         }
-        body {
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
             margin: 0;
             padding: 0;
-            font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
-            background: linear-gradient(135deg, var(--bg-color) 0%, var(--primary-red) 100%);
-            color: var(--gold);
+            width: 100%;
             height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            height: 100dvh; /* 動態視窗高度，確保手機瀏覽器網址列不遮擋底部按鈕 */
+            font-family: "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+            background: radial-gradient(circle at 50% 35%, #660000 0%, var(--primary-red) 45%, var(--deep-red) 100%);
+            color: var(--gold);
             overflow: hidden;
             user-select: none;
         }
+
+        /* 底部山峰剪影與金色光芒，象徵「共創高峰」 */
+        .mountain-bg {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 32vh;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .mountain-bg svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* 主容器：彈性佈局確保直屏、橫屏、大螢幕皆完美居中且無捲軸 */
+        .app-wrapper {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: clamp(58px, 8vh, 84px) 16px clamp(20px, 4vh, 48px);
+        }
+
+        /* 主標題 */
         .header {
             text-align: center;
-            margin-bottom: 4vh;
-            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+            width: 100%;
+            flex-shrink: 0;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85));
         }
+
         .title {
-            font-size: 4.5rem;
+            font-size: clamp(1.65rem, 5.2vw, 4.4rem);
             font-weight: 900;
             margin: 0;
-            letter-spacing: 5px;
-            background: linear-gradient(to bottom, #FFF8DC, var(--gold));
+            letter-spacing: clamp(2px, 0.6vw, 8px);
+            background: linear-gradient(to bottom, #FFFFFF 0%, var(--light-gold) 35%, var(--gold) 75%, #DAA520 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            line-height: 1.25;
         }
+
+        /* 抽獎卡片區域 */
         .draw-container {
             display: flex;
-            gap: 5vw;
-            margin-bottom: 6vh;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(14px, 4vw, 64px);
+            width: 100%;
+            max-width: 920px;
+            flex: 1;
+            min-height: 0;
         }
+
         .zodiac-box {
-            width: 350px;
-            height: 420px;
-            background: rgba(255, 215, 0, 0.05);
-            border: 6px solid var(--dark-gold);
-            border-radius: 24px;
+            width: clamp(148px, 41vw, 350px);
+            height: clamp(205px, 43dvh, 420px);
+            background: linear-gradient(160deg, rgba(255, 215, 0, 0.12) 0%, rgba(40, 0, 0, 0.65) 100%);
+            border: clamp(3px, 0.5vw, 6px) solid var(--dark-gold);
+            border-radius: clamp(18px, 2.5vw, 28px);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            font-size: 160px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(255, 215, 0, 0.1);
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(255, 215, 0, 0.15);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+                        border-color 0.35s ease,
+                        box-shadow 0.35s ease,
+                        background 0.35s ease;
             position: relative;
+            backdrop-filter: blur(4px);
         }
+
         .zodiac-box::before {
             content: '';
             position: absolute;
-            top: 10px; left: 10px; right: 10px; bottom: 10px;
-            border: 2px dashed rgba(255,215,0,0.3);
-            border-radius: 12px;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            border: 1.5px dashed rgba(255, 215, 0, 0.35);
+            border-radius: clamp(12px, 1.8vw, 18px);
             pointer-events: none;
         }
+
         .zodiac-box.active {
-            background: rgba(255, 215, 0, 0.2);
+            background: linear-gradient(160deg, rgba(255, 215, 0, 0.28) 0%, rgba(139, 0, 0, 0.75) 100%);
             border-color: var(--gold);
-            box-shadow: 0 0 50px rgba(255, 215, 0, 0.6), inset 0 0 30px rgba(255, 215, 0, 0.4);
-            transform: scale(1.08);
-        }
-        .zodiac-icon {
-            line-height: 1;
-            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.3));
-        }
-        .zodiac-name {
-            font-size: 60px;
-            margin-top: 15px;
-            font-weight: bold;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
-        }
-        .btn-group {
-            display: flex;
-            gap: 20px;
-            height: 80px;
-        }
-        button {
-            padding: 15px 60px;
-            font-size: 32px;
-            font-weight: 900;
-            color: var(--primary-red);
-            background: linear-gradient(to bottom, #FFF8DC, var(--gold), var(--dark-gold));
-            border: 3px solid #FFF8DC;
-            border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
-            transition: all 0.2s ease;
-            letter-spacing: 2px;
-        }
-        button:hover:not(:disabled) {
-            transform: translateY(-4px) scale(1.02);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.7), 0 0 20px rgba(255,215,0,0.5);
-            background: linear-gradient(to bottom, #FFFFFF, var(--gold));
-        }
-        button:active:not(:disabled) {
-            transform: translateY(2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.6);
-        }
-        button:disabled {
-            background: #444;
-            color: #777;
-            border-color: #555;
-            cursor: not-allowed;
-            box-shadow: inset 0 3px 6px rgba(0,0,0,0.5);
-            transform: scale(0.98);
+            box-shadow: 0 0 45px rgba(255, 215, 0, 0.75), inset 0 0 32px rgba(255, 215, 0, 0.45);
+            transform: scale(1.05);
         }
 
-        /* Responsive scale */
-        @media (max-width: 768px) {
-            .title { font-size: 2.5rem; letter-spacing: 2px; }
-            .draw-container { flex-direction: column; gap: 20px; }
-            .zodiac-box { width: 250px; height: 300px; font-size: 100px; }
-            .zodiac-name { font-size: 40px; }
-            button { font-size: 24px; padding: 12px 40px; }
+        .zodiac-icon {
+            font-size: clamp(4.2rem, 15vw, 10rem);
+            line-height: 1.05;
+            filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+            transition: transform 0.15s ease;
+        }
+
+        .zodiac-name {
+            font-size: clamp(1.65rem, 5.2vw, 3.75rem);
+            margin-top: clamp(10px, 2vh, 20px);
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: var(--light-gold);
+            text-shadow: 0 3px 8px rgba(0, 0, 0, 0.85);
+        }
+
+        .zodiac-box.active .zodiac-name {
+            color: var(--gold);
+        }
+
+        /* 底部按鈕區域 */
+        .btn-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-shrink: 0;
+            min-height: clamp(56px, 8vh, 80px);
+        }
+
+        .action-btn {
+            padding: clamp(12px, 2vh, 18px) clamp(36px, 7vw, 68px);
+            font-size: clamp(1.25rem, 3.5vw, 2rem);
+            font-weight: 900;
+            color: var(--primary-red);
+            background: linear-gradient(to bottom, #FFFFFF 0%, var(--light-gold) 25%, var(--gold) 70%, var(--dark-gold) 100%);
+            border: 3px solid var(--light-gold);
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 15px rgba(255, 215, 0, 0.35);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+            letter-spacing: 3px;
+            touch-action: manipulation;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75), 0 0 25px rgba(255, 215, 0, 0.65);
+        }
+
+        .action-btn:active:not(:disabled) {
+            transform: translateY(2px) scale(0.98);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+        }
+
+        .action-btn:disabled {
+            background: linear-gradient(to bottom, #555, #3a3a3a);
+            color: #999;
+            border-color: #666;
+            cursor: not-allowed;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+            transform: none;
+        }
+
+        /* 右上角懸浮雙軌音樂控制列 */
+        .audio-controls {
+            position: fixed;
+            top: clamp(10px, 1.8vh, 20px);
+            right: clamp(10px, 2vw, 24px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: clamp(6px, 1.2vw, 12px);
+        }
+
+        .pill-btn {
+            padding: clamp(6px, 1.1vh, 9px) clamp(11px, 2vw, 18px);
+            font-size: clamp(0.8rem, 2vw, 1rem);
+            font-weight: 800;
+            color: var(--gold);
+            background: rgba(100, 0, 0, 0.88);
+            border: 1.5px solid var(--gold);
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), 0 0 8px rgba(255, 215, 0, 0.25);
+            backdrop-filter: blur(6px);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+            touch-action: manipulation;
+            white-space: nowrap;
+        }
+
+        .pill-btn:hover {
+            background: rgba(155, 0, 0, 0.95);
+            color: #FFFFFF;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75), 0 0 14px rgba(255, 215, 0, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .pill-btn.muted {
+            background: rgba(35, 5, 5, 0.85);
+            color: #c5a858;
+            border-color: var(--dark-gold);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .pill-btn.loaded {
+            background: rgba(139, 69, 0, 0.92);
+            color: #FFFFFF;
+            border-color: #FFF8DC;
+        }
+
+        /* 手機橫屏（Landscape）高度較矮時的特別微調 */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .app-wrapper {
+                padding: 44px 16px 14px;
+            }
+            .title {
+                font-size: clamp(1.3rem, 4vw, 2.2rem);
+            }
+            .zodiac-box {
+                width: clamp(150px, 28vw, 240px);
+                height: clamp(140px, 50dvh, 210px);
+            }
+            .zodiac-icon {
+                font-size: clamp(2.8rem, 13dvh, 4.8rem);
+            }
+            .zodiac-name {
+                font-size: clamp(1.15rem, 5.5dvh, 1.9rem);
+                margin-top: 6px;
+            }
+            .action-btn {
+                padding: 8px 36px;
+                font-size: 1.15rem;
+            }
         }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <h1 class="title">「衆智」成城，共創高峰</h1>
+    <!-- 右上角雙軌音樂控制按鈕列 -->
+    <div class="audio-controls">
+        <button id="loadMp3Btn" class="pill-btn" onclick="triggerMp3Select()" title="載入本地 MP3 音樂（如劉德華《恭喜發財》原聲版）">
+            📂 載入 MP3
+        </button>
+        <input type="file" id="mp3FileInput" accept="audio/*" style="display: none;" onchange="handleMp3Upload(event)">
+        <button id="musicToggleBtn" class="pill-btn" onclick="toggleMusic()" aria-label="切換背景音樂">
+            🔊 音樂：開
+        </button>
     </div>
 
-    <div class="draw-container">
-        <div class="zodiac-box" id="box1">
-            <div class="zodiac-icon" id="icon1">❓</div>
-            <div class="zodiac-name" id="name1">第一位</div>
-        </div>
-        <div class="zodiac-box" id="box2">
-            <div class="zodiac-icon" id="icon2">❓</div>
-            <div class="zodiac-name" id="name2">第二位</div>
-        </div>
+    <!-- 底部山峰剪影背景（象徵共創高峰） -->
+    <div class="mountain-bg" aria-hidden="true">
+        <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+            <defs>
+                <linearGradient id="peakGold" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#FFD700" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#1a0000" stop-opacity="0.9" />
+                </linearGradient>
+                <linearGradient id="peakDark" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#4a0000" stop-opacity="0.7" />
+                    <stop offset="100%" stop-color="#120000" stop-opacity="0.98" />
+                </linearGradient>
+            </defs>
+            <!-- 遠景金色山峰 -->
+            <polygon points="0,320 220,160 440,250 720,70 1010,235 1240,140 1440,270 1440,320" fill="url(#peakGold)" />
+            <!-- 近景深紅山巒 -->
+            <polygon points="0,320 160,220 380,290 610,150 850,270 1120,175 1340,265 1440,230 1440,320" fill="url(#peakDark)" />
+        </svg>
     </div>
 
-    <div class="btn-group">
-        <button id="drawBtn" onclick="startDraw()">開始抽獎</button>
-        <button id="resetBtn" onclick="resetDraw()" style="display: none;">重新開始</button>
-    </div>
+    <!-- 主互動介面 -->
+    <main class="app-wrapper">
+        <header class="header">
+            <h1 class="title">「衆智」成城，共創高峰</h1>
+        </header>
+
+        <section class="draw-container" aria-label="十二生肖抽獎顯示區">
+            <div class="zodiac-box" id="box1">
+                <div class="zodiac-icon" id="icon1">❓</div>
+                <div class="zodiac-name" id="name1">第一位</div>
+            </div>
+            <div class="zodiac-box" id="box2">
+                <div class="zodiac-icon" id="icon2">❓</div>
+                <div class="zodiac-name" id="name2">第二位</div>
+            </div>
+        </section>
+
+        <footer class="btn-group">
+            <button id="drawBtn" class="action-btn" onclick="startDraw()">開始抽獎</button>
+            <button id="resetBtn" class="action-btn" onclick="resetDraw()" style="display: none;">重新開始</button>
+        </footer>
+    </main>
 
     <script>
-        const zodiacs = [
-            { name: '鼠', icon: '🐭' }, { name: '牛', icon: '🐮' },
-            { name: '虎', icon: '🐯' }, { name: '兔', icon: '🐰' },
-            { name: '龍', icon: '🐲' }, { name: '蛇', icon: '🐍' },
-            { name: '馬', icon: '🐴' }, { name: '羊', icon: '🐏' },
-            { name: '猴', icon: '🐵' }, { name: '雞', icon: '🐔' },
-            { name: '狗', icon: '🐶' }, { name: '豬', icon: '🐷' }
+        // =========================================================================
+        // 1. 雙軌音效引擎：超級喜慶《喜洋洋》民樂合成器 + 本地 MP3 載入 + 抽獎音效
+        // =========================================================================
+        let audioCtx = null;
+        let isMusicEnabled = true;     // 預設開啟（首次使用者點擊時啟動）
+        let isMelodyPlaying = false;
+        let melodyTimer = null;
+        let currentStep = 0;
+
+        // 本地 MP3 軌道變數
+        let customAudio = null;
+        let hasCustomMp3 = false;
+
+        // 經典喜慶民樂《喜洋洋》主旋律樂譜 (D大調, 節奏明快歡騰 BPM ≈ 148)
+        // 格式: [主旋律頻率 Hz (0為休止), 拍數 (1拍 = 0.20秒), 和弦低音頻率 Hz, 鑼鼓類型 ('drum'大鼓 | 'cymbal'小鈸/鏘 | null)]
+        const BEAT_SEC = 0.20;
+        const XI_YANG_YANG_MELODY = [
+            // 【前奏/引子】熱鬧鑼鼓齊鳴 (5 5 6 5 | 3 5 6 1')
+            [880.00, 0.5, 293.66, 'drum'],    // A5
+            [880.00, 0.5, 0,      null],      // A5
+            [987.77, 0.5, 440.00, 'cymbal'],  // B5
+            [880.00, 0.5, 0,      null],      // A5
+            [739.99, 0.5, 293.66, 'drum'],    // F#5
+            [880.00, 0.5, 0,      null],      // A5
+            [987.77, 0.5, 440.00, 'cymbal'],  // B5
+            [1174.66,0.5, 0,      null],      // D6
+
+            // 【A段第一句】歡快跳躍 (1' 6 5 6 | 1' 2' 1' 6 | 5 6 5 3 | 5 - - -)
+            [1174.66,0.5, 293.66, 'drum'],    // D6
+            [987.77, 0.5, 0,      null],      // B5
+            [880.00, 0.5, 440.00, 'cymbal'],  // A5
+            [987.77, 0.5, 0,      null],      // B5
+            [1174.66,0.5, 293.66, 'drum'],    // D6
+            [1318.51,0.5, 0,      null],      // E6
+            [1174.66,0.5, 440.00, 'cymbal'],  // D6
+            [987.77, 0.5, 0,      null],      // B5
+
+            [880.00, 0.5, 293.66, 'drum'],    // A5
+            [987.77, 0.5, 0,      null],      // B5
+            [880.00, 0.5, 440.00, 'cymbal'],  // A5
+            [739.99, 0.5, 0,      null],      // F#5
+            [880.00, 1.5, 293.66, 'drum'],    // A5
+            [0,      0.5, 440.00, 'cymbal'],  // 鏘
+
+            // 【A段第二句】揚眉吐氣 (5 6 1' 2' | 3' 2' 1' 6 | 5 3 2 3 | 5 - - -)
+            [880.00, 0.5, 293.66, 'drum'],    // A5
+            [987.77, 0.5, 0,      null],      // B5
+            [1174.66,0.5, 440.00, 'cymbal'],  // D6
+            [1318.51,0.5, 0,      null],      // E6
+            [1479.98,0.5, 293.66, 'drum'],    // F#6
+            [1318.51,0.5, 0,      null],      // E6
+            [1174.66,0.5, 440.00, 'cymbal'],  // D6
+            [987.77, 0.5, 0,      null],      // B5
+
+            [880.00, 0.5, 293.66, 'drum'],    // A5
+            [739.99, 0.5, 0,      null],      // F#5
+            [659.25, 0.5, 329.63, 'cymbal'],  // E5
+            [739.99, 0.5, 0,      null],      // F#5
+            [880.00, 1.5, 293.66, 'drum'],    // A5
+            [0,      0.5, 440.00, 'cymbal'],  // 鏘
+
+            // 【B段高潮】喜氣洋洋、鼓舞人心 (3' 3' 2' 1' | 2' 3' 2' 1' | 6 1' 6 5 | 6 - - -)
+            [1479.98,0.5, 293.66, 'drum'],    // F#6
+            [1479.98,0.5, 0,      null],      // F#6
+            [1318.51,0.5, 440.00, 'cymbal'],  // E6
+            [1174.66,0.5, 0,      null],      // D6
+            [1318.51,0.5, 293.66, 'drum'],    // E6
+            [1479.98,0.5, 0,      null],      // F#6
+            [1318.51,0.5, 440.00, 'cymbal'],  // E6
+            [1174.66,0.5, 0,      null],      // D6
+
+            [987.77, 0.5, 246.94, 'drum'],    // B5
+            [1174.66,0.5, 0,      null],      // D6
+            [987.77, 0.5, 369.99, 'cymbal'],  // B5
+            [880.00, 0.5, 0,      null],      // A5
+            [987.77, 1.5, 246.94, 'drum'],    // B5
+            [0,      0.5, 369.99, 'cymbal'],  // 鏘
+
+            // 【結尾句】萬事勝意、步步高升 (6 1' 2' 3' | 2' 1' 6 5 | 3 5 6 5 | 1' - - -)
+            [987.77, 0.5, 293.66, 'drum'],    // B5
+            [1174.66,0.5, 0,      null],      // D6
+            [1318.51,0.5, 440.00, 'cymbal'],  // E6
+            [1479.98,0.5, 0,      null],      // F#6
+            [1318.51,0.5, 293.66, 'drum'],    // E6
+            [1174.66,0.5, 0,      null],      // D6
+            [987.77, 0.5, 440.00, 'cymbal'],  // B5
+            [880.00, 0.5, 0,      null],      // A5
+
+            [739.99, 0.5, 293.66, 'drum'],    // F#5
+            [880.00, 0.5, 0,      null],      // A5
+            [987.77, 0.5, 440.00, 'cymbal'],  // B5
+            [880.00, 0.5, 0,      null],      // A5
+            [1174.66,1.5, 293.66, 'drum'],    // D6
+            [0,      0.5, 440.00, 'cymbal']   // 鏘
         ];
 
-        let isDrawing = false;
-        let availableZodiacs = [];
-
-        function startDraw() {
-            if (isDrawing) return;
-            isDrawing = true;
-            
-            const drawBtn = document.getElementById('drawBtn');
-            const resetBtn = document.getElementById('resetBtn');
-            const boxes = document.querySelectorAll('.zodiac-box');
-            
-            drawBtn.disabled = true;
-            drawBtn.innerText = "抽獎進行中...";
-            resetBtn.style.display = 'none';
-            boxes.forEach(box => box.classList.remove('active'));
-
-            // 準備生肖池
-            availableZodiacs = [...zodiacs]; 
-            
-            // 開始自動流程：先抽第一個
-            spinBox(1, () => {
-                // 停頓 0.5 秒後抽第二個
-                setTimeout(() => {
-                    spinBox(2, () => {
-                        // 兩個都抽完，觸發完成效果
-                        finalizeDraw();
-                    });
-                }, 500);
-            });
-        }
-
-        function spinBox(boxNum, callback) {
-            let counter = 0;
-            const maxSpins = 25; // 模擬轉動約 2 秒 (25 * 80ms)
-            const iconEl = document.getElementById(`icon${boxNum}`);
-            const nameEl = document.getElementById(`name${boxNum}`);
-            const boxEl = document.getElementById(`box${boxNum}`);
-
-            let interval = setInterval(() => {
-                // 視覺上快速跳動
-                let tempZ = availableZodiacs[Math.floor(Math.random() * availableZodiacs.length)];
-                iconEl.innerText = tempZ.icon;
-                nameEl.innerText = tempZ.name;
-                counter++;
-                
-                if (counter >= maxSpins) {
-                    clearInterval(interval);
-                    // 從池中抽出一個，確保下一個不重複
-                    let index = Math.floor(Math.random() * availableZodiacs.length);
-                    let result = availableZodiacs.splice(index, 1)[0];
-                    
-                    iconEl.innerText = result.icon;
-                    nameEl.innerText = result.name;
-                    boxEl.classList.add('active');
-
-                    // 執行完成回呼函數
-                    if (callback) callback();
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
                 }
-            }, 80);
-        }
-
-        function finalizeDraw() {
-            triggerConfetti();
-            const drawBtn = document.getElementById('drawBtn');
-            drawBtn.style.display = 'none';
-            drawBtn.innerText = "開始抽獎";
-            
-            const resetBtn = document.getElementById('resetBtn');
-            resetBtn.style.display = 'block';
-            resetBtn.disabled = false;
-            
-            isDrawing = false;
-        }
-
-        function resetDraw() {
-            document.getElementById('icon1').innerText = '❓';
-            document.getElementById('name1').innerText = '第一位';
-            document.getElementById('icon2').innerText = '❓';
-            document.getElementById('name2').innerText = '第二位';
-            
-            const boxes = document.querySelectorAll('.zodiac-box');
-            boxes.forEach(box => box.classList.remove('active'));
-
-            document.getElementById('drawBtn').style.display = 'block';
-            document.getElementById('drawBtn').disabled = false;
-            document.getElementById('resetBtn').style.display = 'none';
-        }
-
-        function triggerConfetti() {
-            var duration = 4 * 1000;
-            var animationEnd = Date.now() + duration;
-            var defaults = { startVelocity: 45, spread: 360, ticks: 100, zIndex: 999 };
-
-            function randomInRange(min, max) {
-                return Math.random() * (max - min) + min;
             }
-
-            var interval = setInterval(function() {
-                var timeLeft = animationEnd - Date.now();
-
-                if (timeLeft <= 0) {
-                    return clearInterval(interval);
-                }
-
-                var particleCount = 60 * (timeLeft / duration);
-                
-                // 從左右兩側發射紙屑
-                confetti(Object.assign({}, defaults, { 
-                    particleCount, 
-                    origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
-                    colors: ['#FFD700', '#B8860B', '#FFF8DC', '#FF0000']
-                }));
-                confetti(Object.assign({}, defaults, { 
-                    particleCount, 
-                    origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
-                    colors: ['#FFD700', '#B8860B', '#FFF8DC', '#FF0000']
-                }));
-            }, 250);
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
         }
-    </script>
-</body>
-</html>
+
+        // 播放清脆明亮的揚琴／竹笛雙重喜慶音色
+        function playYangqinNote(freq, durationSec, volume = 0.17, type = 'triangle') {
+            if (!audioCtx || freq <= 0) return;
+            try {
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const oscOctave = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                const octaveGain = audioCtx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+
+                // 揚琴高八度泛音，增加顆粒感與喜慶亮麗度
+                oscOctave.type = 'sine';
+                oscOctave.frequency.setValueAtTime(freq * 2, now);
+
+                octaveGain.gain.setValueAtTime(volume * 0.42, now);
+                octaveGain.gain.exponentialRampToValueAtTime(0.001, now + durationSec * 0.75);
+
+                gainNode.gain.setValueAtTime(0.001, now);
+                gainNode.gain.linearRampToValueAtTime(volume, now + 0.01);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+                osc.connect(gainNode);
+                oscOctave.connect(octaveGain);
+                octaveGain.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                osc.start(now);
+                oscOctave.start(now);
+                osc.stop(now + durationSec + 0.02);
+                oscOctave.stop(now + durationSec + 0.02);
+            } catch (e) {}
+        }
+
+        // 模擬中式大鼓「咚」聲
+        function playChineseDrum() {
+            if (!audioCtx) return;
+            try {
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(165, now);
+                osc.frequency.exponentialRampToValueAtTime(52, now + 0.11);
+
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.
