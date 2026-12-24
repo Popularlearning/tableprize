@@ -693,8 +693,8 @@
             box1.classList.add('active');
             playLockDing();
 
-            // 停頓 1 秒後自動開始抽第二位
-            await wait(1000);
+            // 停頓 4 秒後自動開始抽第二位
+            await wait(4000);
 
             for (let i = 0; i < totalTicks; i++) {
                 const rnd = pool[Math.floor(Math.random() * pool.length)];
@@ -1002,7 +1002,7 @@
 
                 const btnEnd = 360; // 按鈕按壓與淡出總長（零停頓開始）
                 const roll1 = buildRollSchedule(btnEnd, 28, zodiacs, win1);
-                const roll2Start = roll1.endTime + 750;
+                const roll2Start = roll1.endTime + 4000; // 抽完第一位後停頓 4 秒再抽下一位
                 const remainPool = zodiacs.filter(z => z.name !== win1.name);
                 const roll2 = buildRollSchedule(roll2Start, 28, remainPool, win2);
                 const totalDuration = roll2.endTime + 5000; // 片尾紙屑時間延長多 2 秒（共 5 秒）
